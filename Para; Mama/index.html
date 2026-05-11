@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sorpresa para Mamá</title>
+    <style>
+        :root {
+            --color-sobre: #ff4d6d;
+            --color-tapa: #ff0054;
+            --color-fondo: #ffffff;
+            --color-borde: #ff85a2;
+        }
+
+        body {
+            background-color: var(--color-fondo);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Georgia', serif;
+        }
+
+        .envelope-wrapper {
+            position: relative;
+            width: 300px;
+            height: 200px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 1000px;
+        }
+
+        /* --- SOBRE --- */
+        .envelope {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: var(--color-sobre);
+            background-image: radial-gradient(var(--color-tapa) 15%, transparent 16%);
+            background-size: 20px 20px;
+            border-radius: 0 0 15px 15px;
+            box-shadow: 0 15px 35px rgba(255, 77, 109, 0.3);
+            z-index: 10;
+            cursor: pointer;
+            border: 2px solid #ff0054;
+        }
+
+        .envelope::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 12;
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            border-top: 120px solid #ff0054;
+            transform-origin: top;
+            transition: transform 0.5s;
+        }
+
+        .envelope-seal {
+            position: absolute;
+            top: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 13;
+            font-size: 40px;
+            transition: opacity 0.3s;
+        }
+
+        .envelope.open::before { transform: rotateX(180deg); z-index: 1; }
+        .envelope.open .envelope-seal { opacity: 0; }
+
+        /* --- TARJETA --- */
+        .card {
+            position: fixed;
+            background: #fff;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            transition: all 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            opacity: 0;
+            width: 400px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.2);
+            pointer-events: none;
+            z-index: 5;
+            border: 4px double var(--color-borde);
+        }
+
+        .envelope.open + .card {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+            pointer-events: all;
+            z-index: 20;
+        }
+
+        /* --- EFECTOS --- */
+        .floating {
+            position: absolute;
+            pointer-events: none;
+            z-index: 30;
+            font-weight: bold;
+            color: #ff0054;
+        }
+
+        @keyframes flyUp {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-600px) scale(1.8) rotate(30deg); opacity: 0; }
+        }
+
+        h1 { color: #880e4f; font-size: 26px; margin-bottom: 10px; }
+        p { color: #ad1457; font-size: 19px; line-height: 1.5; font-style: italic; }
+        
+        .instruccion {
+            position: absolute;
+            bottom: -50px;
+            color: #ff0054;
+            font-weight: bold;
+            width: 100%;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="envelope-wrapper">
+        <!-- Al hacer clic aquí se abre el sobre, salen corazones y suena la música -->
+        <div class="envelope" id="envelope" onclick="activarSorpresa()">
+            <div class="envelope-seal">💌</div>
+            <div class="instruccion">PARA LA MEJOR MAMÁ</div>
+        </div>
+
+        <div class="card">
+            <h1>¡Feliz Día, Mamá! ❤️</h1>
+            <p>"Te quiero mucho mamá espero que puedas disfrutar tu día porque te mereces descansar porque soportarnos 24/7 es un gran desafío que haces cada día te agradezco que nos sigas cuidando aunque tu también estás mal y al igual del cariño que nos día tras día, así que felicidades por este día, te amamos mucho y porfavor dura por muchos años más."</p>
+        </div>
+    </div>
+
+    <!-- Audio oculto -->
+    <audio id="miMusica" loop>
+        <source src="Regalo-de-dios.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const elementos = ["¡Felicidades!", "❤️", "Te amo", "🌹", "MAMÁ", "✨", "🌸", "💖"];
+        const musica = document.getElementById("miMusica");
+
+        function activarSorpresa() {
+            const envelope = document.getElementById('envelope');
+            const isOpen = envelope.classList.toggle('open');
+            
+            if(isOpen) {
+                // Reproduce la música automáticamente al abrir
+                musica.play().catch(error => console.log("El navegador bloqueó el audio inicial"));
+                lanzarEfectos();
+            } else {
+                // Pausa la música al cerrar (opcional, puedes quitar esta línea si quieres que siga)
+                musica.pause();
+                musica.currentTime = 0; 
+            }
+        }
+
+        function lanzarEfectos() {
+            for (let i = 0; i < 40; i++) {
+                const el = document.createElement('div');
+                el.className = 'floating';
+                el.innerText = elementos[Math.floor(Math.random() * elementos.length)];
+                el.style.left = Math.random() * 100 + 'vw';
+                el.style.top = '70vh';
+                const duration = 2 + Math.random() * 3;
+                el.style.animation = `flyUp ${duration}s forwards`;
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), duration * 1000);
+            }
+        }
+    </script>
+</body>
+</html>
